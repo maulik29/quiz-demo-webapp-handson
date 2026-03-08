@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevQuiz — GitHub Actions Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+
+  <header>
+    <div class="logo">⬡ DevQuiz</div>
+    <div class="tagline">A GitHub Actions Demo App</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Test Your<br><span class="accent">Dev Knowledge</span></h1>
+      <p class="sub">A simple quiz app — built to learn GitHub & GitHub Actions.</p>
+      <button id="startBtn" class="btn-primary">Start Quiz</button>
+    </section>
+
+    <section class="quiz-area hidden" id="quizArea">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="question-count" id="questionCount">Question 1 / 5</div>
+      <div class="card" id="questionCard">
+        <p class="question-text" id="questionText"></p>
+        <div class="options" id="optionsContainer"></div>
+      </div>
+      <div class="feedback hidden" id="feedback"></div>
+    </section>
+
+    <section class="result-area hidden" id="resultArea">
+      <div class="card result-card">
+        <div class="score-ring">
+          <span id="scoreDisplay">0/5</span>
+        </div>
+        <h2 id="resultTitle">Quiz Complete!</h2>
+        <p id="resultMessage"></p>
+        <button id="retryBtn" class="btn-primary">Try Again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made for GitHub Actions Freshers Session</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

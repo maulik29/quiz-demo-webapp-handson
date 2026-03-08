@@ -1,0 +1,234 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --border: #22223a;
+  --accent: #7c3aed;
+  --accent-glow: #7c3aed66;
+  --accent2: #06b6d4;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --correct: #10b981;
+  --wrong: #ef4444;
+  --radius: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Noise texture overlay */
+.noise {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+header {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.25rem 2.5rem;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem; font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+.tagline {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+main {
+  flex: 1; position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  animation: fadeUp 0.6s ease both;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 8vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 1.25rem;
+}
+
+.accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Buttons */
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none; border-radius: 100px;
+  padding: 0.85rem 2.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 45px var(--accent-glow);
+}
+.btn-primary:active { transform: translateY(0); }
+
+/* Quiz Area */
+.quiz-area {
+  width: 100%; max-width: 640px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.progress-bar {
+  height: 4px; background: var(--border);
+  border-radius: 100px; overflow: hidden;
+  margin-bottom: 1rem;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.question-count {
+  font-size: 0.8rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+}
+
+.question-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 1.75rem;
+}
+
+.options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.option-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1.2rem;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  text-align: left; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #7c3aed18;
+  transform: translateX(4px);
+}
+.option-btn.correct { border-color: var(--correct); background: #10b98120; color: var(--correct); }
+.option-btn.wrong   { border-color: var(--wrong);   background: #ef444420; color: var(--wrong); }
+.option-btn:disabled { cursor: default; }
+
+/* Feedback */
+.feedback {
+  margin-top: 1rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  animation: fadeUp 0.3s ease both;
+}
+.feedback.correct-fb { background: #10b98120; color: var(--correct); border: 1px solid var(--correct); }
+.feedback.wrong-fb   { background: #ef444420; color: var(--wrong);   border: 1px solid var(--wrong); }
+
+/* Result */
+.result-area { width: 100%; max-width: 480px; }
+.result-card { text-align: center; padding: 3rem 2rem; animation: fadeUp 0.5s ease both; }
+
+.score-ring {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--pct, 0%), var(--border) 0%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.75rem;
+  position: relative;
+}
+.score-ring::after {
+  content: ''; position: absolute;
+  width: 82px; height: 82px;
+  background: var(--surface);
+  border-radius: 50%;
+}
+.score-ring span {
+  position: relative; z-index: 1;
+  font-family: 'Syne', sans-serif;
+  font-size: 1.3rem; font-weight: 800;
+}
+
+.result-card h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem; margin-bottom: 0.6rem;
+}
+.result-card p { color: var(--muted); margin-bottom: 2rem; line-height: 1.5; }
+
+footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 1.25rem;
+  color: var(--muted); font-size: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.hidden { display: none !important; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  header { padding: 1rem 1.25rem; }
+  .tagline { display: none; }
+  .card { padding: 1.5rem; }
+}

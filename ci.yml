@@ -1,0 +1,126 @@
+# .github/workflows/ci.yml
+#
+# CI/CD Pipeline — DevQuiz
+# ─────────────────────────────────────────────────────────────────
+# Triggers  : every push to `main`
+# Pipeline  : Checkout → Install → Test → Build image → Push image
+# Registry  : GitHub Container Registry (ghcr.io)
+# ─────────────────────────────────────────────────────────────────
+
+name: CI / Build / Package
+
+on:
+  push:
+    branches:
+      - main         # ← workflow fires on every commit to main
+
+  # Also allow manual runs from the GitHub Actions UI
+  workflow_dispatch:
+
+# ── Permissions needed to push to ghcr.io ────────────────────────
+permissions:
+  contents: read
+  packages: write   # write access to GitHub Container Registry
+
+# ─────────────────────────────────────────────────────────────────
+jobs:
+
+  # ── JOB 1: Run automated tests ──────────────────────────────────
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Check out the latest code from the repo
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up the Node.js version we need
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 3. Run the test suite
+      #    node --test is built-in to Node 18+ — no extra packages needed
+      - name: Run quiz logic tests
+        run: node --test tests/quiz.test.js
+
+
+  # ── JOB 2: Build & push Docker image ────────────────────────────
+  build-and-push:
+    name: Build & Push Container
+    runs-on: ubuntu-latest
+    needs: test        # ← only runs if the test job passed
+
+    steps:
+      # 1. Check out source again (each job gets a fresh runner)
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Log in to GitHub Container Registry
+      #    GITHUB_TOKEN is automatically provided by Actions — no setup needed
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 3. Generate image metadata (name + tags)
+      #    This creates two tags:
+      #      • ghcr.io/<owner>/<repo>:latest
+      #      • ghcr.io/<owner>/<repo>:<short-git-sha>  (e.g. :a1b2c3d)
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,format=short
+
+      # 4. Set up Docker Buildx (enables layer caching & multi-platform builds)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 5. Build the image AND push it to the registry
+      #    The Dockerfile runs tests inside Stage 1; if tests fail the
+      #    push never happens.
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Cache layers between runs to speed up builds
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+
+  # ── JOB 3: Summarise the run ─────────────────────────────────────
+  summary:
+    name: Pipeline Summary
+    runs-on: ubuntu-latest
+    needs: [test, build-and-push]
+    if: always()    # run even if earlier jobs failed
+
+    steps:
+      - name: Write job summary
+        run: |
+          echo "## 🚀 DevQuiz Pipeline — Run #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Step | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Tests | ${{ needs.test.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Build & Push | ${{ needs.build-and-push.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Triggered by:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Pull image:**" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
+          echo "docker pull ghcr.io/${{ github.repository }}:latest" >> $GITHUB_STEP_SUMMARY
+          echo "docker run -p 8080:80 ghcr.io/${{ github.repository }}:latest" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
